@@ -29,7 +29,7 @@ export function CanvasView() {
   const animationFrameRef = useRef<number>(0);
 
   const { state, dispatch, selectedLayer } = useEditor();
-  const { canvas, tool, isDrawing, drawStartX, drawStartY } = state;
+  const { canvas, tool } = state;
 
   const [interactionMode, setInteractionMode] = useState<InteractionMode>('idle');
   const [resizeHandle, setResizeHandle] = useState<ResizeHandle>(null);
@@ -37,6 +37,7 @@ export function CanvasView() {
   const [dragStartLayerPos, setDragStartLayerPos] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const [panStartPos, setPanStartPos] = useState({ x: 0, y: 0 });
   const [previewRect, setPreviewRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const [drawStartPoint, setDrawStartPoint] = useState({ x: 0, y: 0 });
 
   const getCanvasPoint = useCallback(
     (clientX: number, clientY: number) => {
@@ -143,7 +144,7 @@ export function CanvasView() {
 
       if (tool === 'line') {
         ctx.beginPath();
-        ctx.moveTo(drawStartX, drawStartY);
+        ctx.moveTo(drawStartPoint.x, drawStartPoint.y);
         ctx.lineTo(previewRect.x + previewRect.width, previewRect.y + previewRect.height);
         ctx.stroke();
       } else {
@@ -152,7 +153,7 @@ export function CanvasView() {
 
       ctx.restore();
     }
-  }, [canvas, previewRect, tool, drawStartX, drawStartY]);
+  }, [canvas, previewRect, tool, drawStartPoint]);
 
   useEffect(() => {
     const animate = () => {
@@ -246,6 +247,7 @@ export function CanvasView() {
       if (['rectangle', 'ellipse', 'line'].includes(tool)) {
         dispatch({ type: 'START_DRAWING', payload: point });
         setInteractionMode('drawing');
+        setDrawStartPoint(point);
         setPreviewRect({ x: point.x, y: point.y, width: 0, height: 0 });
       }
     },
@@ -356,8 +358,8 @@ export function CanvasView() {
         return;
       }
 
-      if (interactionMode === 'drawing' && isDrawing) {
-        const rect = normalizeRect(drawStartX, drawStartY, point.x, point.y);
+      if (interactionMode === 'drawing') {
+        const rect = normalizeRect(drawStartPoint.x, drawStartPoint.y, point.x, point.y);
         setPreviewRect(rect);
         return;
       }
@@ -376,9 +378,7 @@ export function CanvasView() {
       dragStartPos,
       dragStartLayerPos,
       resizeHandle,
-      isDrawing,
-      drawStartX,
-      drawStartY,
+      drawStartPoint,
       tool,
       getResizeHandleAtPoint,
     ]
