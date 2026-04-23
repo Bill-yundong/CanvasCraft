@@ -43,12 +43,18 @@ type Action =
 
 function editorReducer(state: EditorState, action: Action): EditorState {
   switch (action.type) {
-    case 'SET_TOOL':
+    case 'SET_TOOL': {
+      const isDrawingTool = ['rectangle', 'ellipse', 'line', 'text'].includes(action.payload);
       return {
         ...state,
         tool: action.payload,
         isDrawing: false,
+        canvas: {
+          ...state.canvas,
+          selectedLayerId: isDrawingTool ? null : state.canvas.selectedLayerId,
+        },
       };
+    }
 
     case 'SELECT_LAYER':
       return {

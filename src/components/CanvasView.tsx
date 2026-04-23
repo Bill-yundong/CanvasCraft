@@ -207,25 +207,33 @@ export function CanvasView() {
         return;
       }
 
-      if (tool === 'select' && selectedLayer) {
-        const handle = getResizeHandleAtPoint(point, selectedLayer);
-        if (handle) {
-          setResizeHandle(handle);
-          setInteractionMode('resizing');
-          setDragStartPos(point);
-          setDragStartLayerPos({
-            x: selectedLayer.x,
-            y: selectedLayer.y,
-            width: selectedLayer.width,
-            height: selectedLayer.height,
-          });
-          return;
-        }
+      if (['rectangle', 'ellipse', 'line'].includes(tool)) {
+        dispatch({ type: 'START_DRAWING', payload: point });
+        setInteractionMode('drawing');
+        setDrawStartPoint(point);
+        setPreviewRect({ x: point.x, y: point.y, width: 0, height: 0 });
+        return;
       }
 
-      const clickedLayer = getLayerAtPoint(canvas.layers, point);
-
       if (tool === 'select') {
+        const clickedLayer = getLayerAtPoint(canvas.layers, point);
+
+        if (selectedLayer) {
+          const handle = getResizeHandleAtPoint(point, selectedLayer);
+          if (handle) {
+            setResizeHandle(handle);
+            setInteractionMode('resizing');
+            setDragStartPos(point);
+            setDragStartLayerPos({
+              x: selectedLayer.x,
+              y: selectedLayer.y,
+              width: selectedLayer.width,
+              height: selectedLayer.height,
+            });
+            return;
+          }
+        }
+
         if (clickedLayer) {
           if (canvas.selectedLayerId !== clickedLayer.id) {
             dispatch({ type: 'SELECT_LAYER', payload: clickedLayer.id });
@@ -242,13 +250,6 @@ export function CanvasView() {
           dispatch({ type: 'SELECT_LAYER', payload: null });
         }
         return;
-      }
-
-      if (['rectangle', 'ellipse', 'line'].includes(tool)) {
-        dispatch({ type: 'START_DRAWING', payload: point });
-        setInteractionMode('drawing');
-        setDrawStartPoint(point);
-        setPreviewRect({ x: point.x, y: point.y, width: 0, height: 0 });
       }
     },
     [
